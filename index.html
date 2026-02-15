@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DAX 40 - Terminal de Análisis Horario</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #020617; color: #f8fafc; font-family: 'Inter', sans-serif; }
+        .trading-card { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; }
+        .table-row:nth-child(even) { background: rgba(30, 41, 59, 0.5); }
+        .glow-text { text-shadow: 0 0 10px rgba(16, 185, 129, 0.4); }
+        .scroll-custom::-webkit-scrollbar { width: 6px; }
+        .scroll-custom::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto">
+        <header class="flex flex-col md:flex-row justify-between items-center mb-8 gap-6">
+            <div class="text-center md:text-left">
+                <h1 class="text-4xl font-black tracking-tighter text-emerald-500 uppercase">DAX 40 <span class="text-white text-2xl">Intradía</span></h1>
+                <p class="text-slate-400">Seguimiento horario profesional (08:00 - 17:00 CET)</p>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-slate-900 border border-slate-700 px-6 py-3 rounded-2xl text-center">
+                    <span class="block text-[10px] uppercase text-emerald-400 font-bold mb-1">Madrid (Real Time)</span>
+                    <span id="madrid-time" class="text-2xl font-mono font-bold glow-text">00:00:00</span>
+                </div>
+                <div class="bg-slate-900 border border-slate-700 px-6 py-3 rounded-2xl text-center">
+                    <span class="block text-[10px] uppercase text-blue-400 font-bold mb-1">Estado de Sesión</span>
+                    <span id="session-status" class="text-sm font-bold uppercase tracking-widest">---</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="grid lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-1">
+                <div class="trading-card p-5 h-full border-t-4 border-t-emerald-500">
+                    <h2 class="text-lg font-bold mb-4 flex items-center justify-between">
+                        <span>Bitácora Horaria</span>
+                        <button onclick="clearLog()" class="text-[10px] bg-red-500/10 text-red-400 px-2 py-1 rounded hover:bg-red-500/20 transition-all">LIMPIAR</button>
+                    </h2>
+                    <div class="overflow-hidden rounded-lg border border-slate-800">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-800 text-slate-400 text-[11px] uppercase">
+                                <tr>
+                                    <th class="p-3">Hora</th>
+                                    <th class="p-3">Evento / Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hourly-table-body" class="text-slate-300">
+                                </tbody>
+                        </table>
+                    </div>
+                    <p class="mt-4 text-[11px] text-slate-500 italic">* Los datos se registran automáticamente al inicio de cada hora lectiva.</p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 space-y-6">
+                <div class="trading-card p-4">
+                    <div class="tradingview-widget-container" style="height: 400px;">
+                        <div class="tradingview-widget-container__widget"></div>
+                        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>
+                        {
+                            "interval": "1H",
+                            "width": "100%",
+                            "isTransparent": true,
+                            "height": 400,
+                            "symbol": "XETR:DAX",
+                            "showIntervalTabs": true,
+                            "locale": "es",
+                            "colorTheme": "dark"
+                        }
+                        </script>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <a href="https://es.investing.com/indices/germany-30" target="_blank" class="trading-card p-4 hover:bg-slate-800 transition-all text-center">
+                        <span class="text-xs text-blue-400 font-bold uppercase">Previsión</span>
+                        <span class="block text-sm">Investing.com</span>
+                    </a>
+                    <a href="https://www.reuters.com/markets/europe/" target="_blank" class="trading-card p-4 hover:bg-slate-800 transition-all text-center">
+                        <span class="text-xs text-emerald-400 font-bold uppercase">Macro</span>
+                        <span class="block text-sm">Reuters News</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const tableBody = document.getElementById('hourly-table-body');
+        const sessionStatus = document.getElementById('session-status');
+
+        function updateClock() {
+            const now = new Date();
+            const options = { timeZone: 'Europe/Madrid', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-
